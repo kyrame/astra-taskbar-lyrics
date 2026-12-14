@@ -1,69 +1,73 @@
 # Astra 任务栏歌词
 
-在 Windows 任务栏「显示隐藏的图标」箭头左侧显示 [Folia](https://github.com/chthollyphile/folia-major) 当前播放的歌词和专辑封面。支持逐字高亮、翻译、罗马音、长句滚动和可选的播放控制。
+在 Windows 任务栏「显示隐藏的图标」箭头左侧，显示 [Folia](https://github.com/chthollyphile/folia-major) 正在播放的歌词和专辑封面。支持逐字高亮、双语歌词、长句滚动，也可以直接用封面控制播放。
 
-[下载安装包](https://github.com/kyrame/astra-taskbar-lyrics/releases/latest) · [反馈问题](https://github.com/kyrame/astra-taskbar-lyrics/issues) · [AGPL-3.0](LICENSE)
+**v2.0.9 正式版已兼容 Folia v0.8.4**，在 Windows 11 x64 上实测通过。模组使用 Folia 自带的 Electron 和 Koffi，无需独立 EXE 辅助程序或额外安装 .NET。
 
-![单行逐字高亮与双语任务栏歌词示例](astra-taskbar-lyrics/preview.png)
+[下载 v2.0.9 安装包](https://github.com/kyrame/astra-taskbar-lyrics/releases/download/v2.0.9/astra-taskbar-lyrics-2.0.9.zip) · [版本记录](https://github.com/kyrame/astra-taskbar-lyrics/releases) · [反馈问题](https://github.com/kyrame/astra-taskbar-lyrics/issues)
 
-## 安装
+![任务栏效果示意，上方为单行逐字高亮，下方为原文和翻译](astra-taskbar-lyrics/preview.png)
 
-需要 Windows x64、.NET Framework 4.8 和 Folia 桌面版 0.8.2 或更高版本。使用水平任务栏。
+## 安装与升级
 
-1. 在 [Releases](https://github.com/kyrame/astra-taskbar-lyrics/releases/latest) 下载名为 `astra-taskbar-lyrics-版本号.zip` 的附件。GitHub 自动生成的 Source code 压缩包没有编译好的显示程序。
-2. 打开 Folia 的「设置 → 模组」，开启「社区模组」，将整个 ZIP 拖入模组页面。
-3. 找到「Astra 任务栏歌词」，阅读权限说明并确认信任后启用。建议停用占用同一区域的其他任务栏浮窗。
-4. 播放有时间轴的歌曲。前奏、间奏和没有同步歌词时显示歌名、歌手和专辑。缺少封面时显示音符。
+需要 Windows x64、水平任务栏和 Folia 桌面版 v0.8.2 或更高版本。推荐使用已实测的 v0.8.4。
 
-本项目由社区独立维护，未经过 Folium 官方签名。请只从可信来源安装。停用或卸载可直接在 Folia 的模组页面完成。
+1. 下载 [astra-taskbar-lyrics-2.0.9.zip](https://github.com/kyrame/astra-taskbar-lyrics/releases/download/v2.0.9/astra-taskbar-lyrics-2.0.9.zip)，保留 ZIP 原样。GitHub 自动生成的 `Source code` 压缩包仅供查看源码。
+2. 在 Folia 的「设置 → 模组」开启「社区模组」，将安装包拖入模组页面。
+3. 找到「Astra 任务栏歌词」，核对来源和[权限](#权限与数据)，确认信任后启用。播放一首有同步歌词的歌即可看到效果。
 
-## 让歌词适合你的任务栏
+**从 v1.0.0 升级**　先停用旧版，再拖入新版。正式版沿用 `astra-taskbar-lyrics` 和原有设置键，安装时会替换同 ID 的旧版文件。若 Folia 提示代码已变更，请重新核对后确认信任。需要回退时可下载 [v1.0.0](https://github.com/kyrame/astra-taskbar-lyrics/releases/tag/v1.0.0)。
 
-| 选项 | 效果 |
+**从本地测试版切换**　先停用「Astra 任务栏歌词 · 本地测试」，避免两层歌词重叠。测试版使用独立 ID `astra-taskbar-lyrics-preview`，设置不会自动同步到正式版。
+
+## 用封面控制播放
+
+默认开启「完全穿透」，点击会落在下方的任务栏上。想用封面控制播放，可以在模组设置里将「鼠标交互」改为 **「仅封面接收操作」**，并保持「显示专辑封面」开启。歌词文字仍可穿透。
+
+| 操作 | 效果 |
 | --- | --- |
-| 第二行 | 选翻译或罗马音，需歌曲已提供相应字幕 |
-| 动画 | 逐字高亮、淡入淡出、上下滚动或直接切换。没有逐字时间时按行显示 |
-| 位置 | 默认距托盘 8 个逻辑像素，宽度上限 300。空位不足时缩短，随后仅留封面或隐藏 |
-| 外观 | 跟随系统深浅色、从封面取色或手动配色，支持已安装字体 |
-| 时间偏移 | 正数提前，负数延后。播放页不可用时沿用最近一次测得的歌词偏移 |
-| 显示器 | 主屏、所有带任务栏的屏幕或指定副屏。副屏需要开启 Windows 任务栏 |
+| 单击封面 | 播放或暂停。单击会等 Windows 的双击判定时间结束后执行 |
+| 双击封面 | 唤起正在运行的 Folia 主窗口，保持播放状态 |
+| 在封面上滚动滚轮 | 每格调整 Folia 播放音量 3%，封面短暂显示音量 |
 
-默认鼠标穿透。选择「仅封面接收操作」或「整个组件接收操作」后，单击封面播放或暂停，双击打开 Folia，滚轮每格调整播放器音量 3%，右键切歌或临时隐藏。可在命令面板执行「临时隐藏或显示任务栏歌词」或「恢复任务栏歌词默认设置」。
+选择「整个组件接收操作」后，歌词文字也能响应双击和滚轮。「单击歌词时」可选无操作、播放或暂停、打开 Folia、下一首。v2.0.9 已移除右键菜单。
 
-## 权限和数据
+在 Folia 命令面板搜索「临时隐藏或显示任务栏歌词」可快速切换显示，也可以为它绑定快捷键。要重置配置，执行「恢复任务栏歌词默认设置」。
+
+## 显示与同步
+
+- **歌词**　支持逐字高亮、淡入淡出、上下滚动和直接切换。只有行时间时按行显示。第二行可选翻译或罗马音，音源缺少对应文本时只显示原文。
+- **间奏**　两句之间保留上一句及其译文，直到下一句开始。前奏、末句结束后或没有同步歌词时显示歌曲信息。
+- **外观**　支持调整字体、字号、封面大小和颜色。文字可跟随 Windows 深浅色，高亮色可从封面提取。歌词偏移以毫秒为单位，正数提前，负数延后。
+- **位置**　默认距托盘 8 个逻辑像素，最大宽度为 300。开启自动避让后，空间不足时依次缩短歌词、只留封面或隐藏。可调整间距和位置，选择主屏、指定副屏或所有带任务栏的屏幕。
+- **隐藏**　全屏和任务栏收起时默认隐藏，返回桌面后自动恢复。可另行开启「暂停时隐藏」。
+
+## v2.0.9 更新与兼容性
+
+本次重写了任务栏窗口和点击处理，修复了手动切歌、调整宽度或双击后封面可能失去响应的问题。也修复了冷启动时播放接口尚未就绪导致的报错，以及从全屏返回后歌词被任务栏遮挡的问题。
+
+在 Windows 11 x64、Folia v0.8.4 上，分别从播放和暂停状态点击 Folia 的「下一首」进行实测。切歌后，封面单击可以暂停和继续，双击可以从最小化状态唤起主窗口，随后单击仍然有效。实测使用的 2.0.9 测试版与正式版运行文件一致，仅清单中的 ID、名称和说明不同。
+
+正式 ZIP 另在 Folia v0.8.4 的隔离环境中通过安装、加载、封面交互、长间奏和定位回退测试。
+
+Windows 10、多屏混合缩放和第三方任务栏尚未充分验证。Koffi 是 Folia 的内部依赖，宿主改动依赖路径或 Windows 更改任务栏结构，都可能影响定位。无法读取任务栏控件时会按托盘边界或工作区估算位置，此时可以用「水平微调」校正。
+
+## 权限与数据
+
+这是未签名的社区模组，包含 Node.js 主进程入口，启用后拥有宿主应用的权限。请只安装来自可信来源的版本。
 
 | 清单权限 | 用途 |
 | --- | --- |
-| `playback.read` | 客户端被节流时读取主进程播放快照，继续同步歌词 |
-| `playback.control` | 响应用户启用的播放、切歌和音量操作 |
-| `stageLayers` | 获取播放页歌词时钟与封面地址，校准歌词时间，不拦截播放页点击 |
+| `playback.read` | 读取播放状态和进度，在界面更新延迟时继续同步 |
+| `playback.control` | 响应用户触发的播放、暂停、切歌和音量操作 |
+| `stageLayers` | 在播放页获取歌词时钟和封面地址，图层不拦截点击 |
 
-Folium 的主进程入口具有 Node.js 权限。模组从自身目录启动 `AstraLyrics.exe`，通过标准输入输出传递显示设置、当前歌词行、曲目信息、缩略图和控制指令。显示程序使用 UI Automation 和 Win32 读取任务栏控件的位置，用 WPF 绘制透明窗口。它不会注入 Explorer，也不会给系统注册服务。
+封面可能从音源加载，在本地缩放为缩略图。模组不记录听歌历史，也没有自己的上传服务。定位使用 Windows UI Automation 读取任务栏控件位置，并通过前台窗口边界和类名判断全屏。模组不注入 Explorer，不修改注册表，不全局监听鼠标。
 
-模组复用 Folia 提供的封面地址，渲染进程可能向对应的图片源加载封面。显示程序不监听网络端口，不记录听歌历史。停止播放或手动隐藏 15 秒后会释放显示进程。停用模组会关闭该进程。
+安装包不附带 EXE、DLL 或原生扩展。Folia 会为歌词窗口和定位创建进程，「仅封面接收操作」会为每块显示歌词的屏幕额外创建一个沙箱页面。停用模组时会清理这些窗口和定位进程。
 
-## 兼容性与反馈
+## 源码与许可
 
-在 Windows 11 26H2、Folia 0.8.2 环境下使用本机安装器逻辑校验过 ZIP，并用模拟播放事件测试了单屏底部任务栏的窗口定位、鼠标穿透、歌词切换和进程退出。预览图使用测试歌曲。不同音源的实际播放、多屏混合缩放、Windows 10 和第三方任务栏仍需要更多验证。
+[astra-taskbar-lyrics/](astra-taskbar-lyrics/) 包含全部运行文件，无需编译。在仓库根目录运行 `node test.mjs` 可检查歌词时间轴、布局、设置和播放控制。自行打包时，压缩该目录**里面的文件**，确保 `mod.json` 位于 ZIP 根目录。
 
-显示窗口不会为歌词预留系统空间。若未显示，请检查全屏与暂停隐藏设置、任务栏可用空间和临时隐藏状态。报告问题时请附上 Windows 版本、Folia 版本、屏幕缩放和复现步骤，注意遮挡个人信息。
-
-## 从源码构建
-
-在 Windows x64 下安装 .NET Framework 4.8 和 Node.js 20 或更高版本，在仓库根目录用 PowerShell 运行以下命令。
-
-```powershell
-node test.mjs
-./build.ps1
-node test.mjs --live --idle
-```
-
-构建脚本调用系统的 C# 编译器，输出 `astra-taskbar-lyrics/AstraLyrics.exe` 和根目录的模组 ZIP。最后一条命令会短暂显示测试歌词，验证后台接管与进程回收，不连接真实播放器。
-
-- `astra-taskbar-lyrics/` 包含模组清单、客户端、主进程入口、歌词时间处理及资源。
-- `Program.cs`、`Shell.cs`、`Overlay.cs` 分别处理进程通信、任务栏定位和窗口绘制。
-- [Folium 规范](https://github.com/chthollyphile/folia-major/blob/main/mods/README.md) 提供宿主接口说明。
-
-## 许可证
-
-Copyright © 2026 kyrame。源代码和显示程序采用 [GNU Affero General Public License 第 3 版](LICENSE)（AGPL-3.0-only）发布，不提供担保。
+Copyright © 2026 kyrame。采用 [GNU Affero General Public License 第 3 版](LICENSE)（AGPL-3.0-only）发布。

@@ -1,4 +1,8 @@
-/astra-taskbar-lyrics/AstraLyrics.exe
 /*.zip
-*.pdb
-.vs/
+/node_modules/
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.pfx

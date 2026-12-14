@@ -34,7 +34,7 @@ for(const [index,field] of schema.entries())field.group=label(groups.filter(([,s
 export const keyOf = s => s ? JSON.stringify([s.source,s.id,s.title,s.artist,s.album]) : ''
 const clean = s => String(s??'').replace(/\s+/g,' ').trim().toLowerCase()
 
-// 只向显示程序发送缩略图。临时地址始终在创建它的渲染进程中解码。
+// 只向歌词窗口发送缩略图。临时地址始终在创建它的渲染进程中解码。
 async function thumbnail(src) {
   const im = new Image()
   im.crossOrigin='anonymous'
@@ -55,19 +55,28 @@ export default function activate(f) {
   const call=(op,data)=>f.rpc.call(op,data).catch(()=>{refresh=true})
   const panel=f.registries.settingsSections.register({
     id:'appearance',label:label('任务栏歌词'),settings:schema,
-    description:label('定位到托盘左侧。默认鼠标穿透，启用交互后可单击封面暂停、双击打开、滚轮调音量、右键打开菜单。')
+    description:label('定位到托盘左侧。默认鼠标穿透，启用交互后可单击封面播放或暂停、双击唤起 Folia 主窗口、滚轮调节音量。')
   })
   const config=()=>call('config',panel.settings.get())
   panel.settings.onChange(config)
   config()
   f.registries.commands.register({id:'visibility',label:label('临时隐藏或显示任务栏歌词'),globalShortcut:true,run:()=>call('visibility')})
   f.registries.commands.register({id:'defaults',label:label('恢复任务栏歌词默认设置'),run:()=>panel.settings.reset()})
-  f.rpc.on('action',op=>{
+  // 冷启动时界面可能先于播放器挂载。只处理这两个明确的暂未就绪状态。
+  const notReady=e=>e?.message==='playback-unavailable-in-main-context'||e?.message==='lyrics-unavailable-in-main-context'
+  function control(op){
     if(op==='up'||op==='down'){
       const {volume,muted}=f.playback.getVolume()
       if(muted&&op==='up')f.playback.setMuted(false)
-      f.playback.setVolume(Math.min(1,Math.max(0,volume+(op==='up'?0.03:-0.03))))
+      const percent=Math.round(volume*100)+(op==='up'?3:-3)
+      f.playback.setVolume(Math.min(100,Math.max(0,percent))/100)
+      const current=f.playback.getVolume()
+      call('volume',{percent:Math.round(current.volume*100),muted:current.muted})
     } else if(['toggle','next','previous'].includes(op))f.playback[op]()
+  }
+  f.rpc.on('action',op=>{
+    if(dead)return
+    try{control(op)}catch(e){if(!notReady(e))throw e}
   })
   function covers(song,key,ctx){
     const now=Date.now()
@@ -101,7 +110,16 @@ export default function activate(f) {
   }
   function sync(force=false,seek){
     if(dead)return
-    const p=f.playback.getState(),s=p.song,key=keyOf(s),now=Date.now(),changed=key!==lastKey
+    let p,current
+    try{
+      p=f.playback.getState()
+      current=f.lyrics.getLines()
+    }catch(e){
+      if(!notReady(e))throw e
+      refresh=true
+      return
+    }
+    const s=p.song,key=keyOf(s),now=Date.now(),changed=key!==lastKey
     if(changed){lastKey=key;serial++;art=waiting='';failedUntil=lastArtCheck=0;lag=0;lastLines=null}
     const ctx=stage&&s&&(!stage.song?.title||stage.song.title===s.title)&&
       (stage.seed==null||s.id==null||String(stage.seed)===String(s.id))?stage:null
@@ -109,7 +127,6 @@ export default function activate(f) {
       const diff=ctx.lyricTime.get()-p.position
       if(Number.isFinite(diff)&&Math.abs(diff)<60)lag=diff
     }
-    const current=f.lyrics.getLines()
     const lines=current?.length?current:none
     const replace=changed||refresh||lines!==lastLines
     if(replace||force||p.state!==lastState||now-lastPulse>=(p.state==='playing'?450:4000)){
@@ -136,8 +153,8 @@ export default function activate(f) {
       const seek=e==='playback.seeked'?payload?.position:undefined
       queueMicrotask(()=>sync(true,seek))
     })
-  sync(true)
   f.every(250,()=>sync())
   f.every(12000,config)
+  sync(true)
   return ()=>{dead=true;serial++}
 }

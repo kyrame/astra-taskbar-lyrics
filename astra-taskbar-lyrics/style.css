@@ -1,0 +1,12 @@
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;display:flex;align-items:center;gap:8px;height:100vh;user-select:none;background:rgba(0,0,0,.006);color:var(--ink);font:15px/1.24 "Microsoft YaHei UI",sans-serif}
+#cover{position:relative;flex:none;width:var(--size);height:var(--size);overflow:hidden;border-radius:17%;text-align:center;line-height:var(--size);font-size:calc(var(--size)*.57);color:white;background:linear-gradient(135deg,#6058ae,#4384b2 58%,#dd9c9d);box-shadow:inset 0 0 0 1px #8882}
+img{position:absolute;inset:0;width:100%;height:100%}
+#volume{position:absolute;inset:0;background:#111827d9;color:#fff;font:600 calc(var(--size)*.33)/var(--size) "Segoe UI",sans-serif;pointer-events:none;font-variant-numeric:tabular-nums}
+#lyrics{position:relative;flex:1;min-width:0;height:100%;overflow:hidden}
+.row{position:absolute;inset:0;display:flex;justify-content:center;flex-direction:column;align-items:flex-start;white-space:pre;padding-top:max(0px,var(--shift));padding-bottom:max(0px,calc(-1 * var(--shift)))}
+.main,.sub{width:max-content;position:relative;flex:none}
+.main{font-weight:600}
+.sub{opacity:.83;margin-top:1px}
+.sung{position:absolute;inset:0;color:var(--accent);clip-path:inset(0 100% 0 0)}
+.timed .base{opacity:.6}

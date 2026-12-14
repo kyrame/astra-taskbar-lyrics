@@ -1,7 +1,7 @@
 'use strict'
 const text=s=>typeof s==='string'?s.replace(/[\r\n\t]/g,' ').slice(0,2048):''
 const bound=(x,a,b)=>Math.min(b,Math.max(a,x))
-// 时间单位统一为秒，字符位置和 DirectWrite 一样使用 UTF-16 索引。
+// 时间单位统一为秒，字符位置按 DOM 的 UTF-16 索引计算。
 function prepare(raw){
   const list=[]
   for(const item of raw||[]){
@@ -26,7 +26,8 @@ function prepare(raw){
   for(let i=0;i<list.length;i++){
     const l=list[i],next=list[i+1]?.start??Infinity
     if(!(l.end>l.start))l.end=Math.min(next,l.start+6)
-    l.until=Math.min(next,Math.max(l.end,l.until||0)+0.7)
+    // 演唱结束后停在已唱完的状态，直到下一句开始。只有末句才退回歌曲信息。
+    l.until=Number.isFinite(next)?next:Math.max(l.end,l.until||0)+0.7
     if(l.parts.length===1&&l.parts[0].to-l.parts[0].from===l.text.trim().length&&l.text.length>2)l.parts=[]
   }
   return list
