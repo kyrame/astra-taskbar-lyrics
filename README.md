@@ -1,12 +1,14 @@
 # Astra 任务栏歌词
 
-在 Windows 任务栏「显示隐藏的图标」箭头左侧，显示 [Folia](https://github.com/chthollyphile/folia-major) 正在播放的歌词和专辑封面。支持逐字高亮、双语歌词、长句滚动，也可以直接用封面控制播放。
+在 Windows 任务栏「显示隐藏的图标」箭头左侧查看 [Folia](https://github.com/chthollyphile/folia-major) 的同步歌词和专辑封面。歌词随演唱进度逐字高亮，长句自动滚动，第二行可显示翻译或罗马音。
 
 **v2.0.9 正式版已兼容 Folia v0.8.4**，在 Windows 11 x64 上实测通过。模组使用 Folia 自带的 Electron 和 Koffi，无需独立 EXE 辅助程序或额外安装 .NET。
 
 [下载 v2.0.9 安装包](https://github.com/kyrame/astra-taskbar-lyrics/releases/download/v2.0.9/astra-taskbar-lyrics-2.0.9.zip) · [版本记录](https://github.com/kyrame/astra-taskbar-lyrics/releases) · [反馈问题](https://github.com/kyrame/astra-taskbar-lyrics/issues)
 
-![任务栏效果示意，上方为单行逐字高亮，下方为原文和翻译](astra-taskbar-lyrics/preview.png)
+![Astra 任务栏歌词功能示意，左侧为专辑封面，右侧为逐字高亮的英文歌词和中文翻译](astra-taskbar-lyrics/preview.webp)
+
+**想用图中的双语布局？** 在模组设置中开启「显示专辑封面」，将「歌词动画」设为「逐字高亮」，「第二行」选「翻译」。歌曲需提供逐字时间和译文才能完整显示图中效果。
 
 ## 安装与升级
 
@@ -22,7 +24,7 @@
 
 ## 用封面控制播放
 
-默认开启「完全穿透」，点击会落在下方的任务栏上。想用封面控制播放，可以在模组设置里将「鼠标交互」改为 **「仅封面接收操作」**，并保持「显示专辑封面」开启。歌词文字仍可穿透。
+默认开启「完全穿透」，点击会落在下方的任务栏上。要启用图中的单击和双击操作，请将「鼠标交互」改为 **「仅封面接收操作」**，并保持「显示专辑封面」开启。歌词文字仍可穿透。
 
 | 操作 | 效果 |
 | --- | --- |

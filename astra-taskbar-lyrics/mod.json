@@ -13,7 +13,7 @@
     "playback.control",
     "stageLayers"
   ],
-  "preview": "preview.png",
+  "preview": "preview.webp",
   "repository": "https://github.com/kyrame/astra-taskbar-lyrics",
   "bugs": "https://github.com/kyrame/astra-taskbar-lyrics/issues"
 }
