@@ -2,6 +2,7 @@ import {strict as assert} from 'node:assert'
 import client,{schema,keyOf} from './astra-taskbar-lyrics/client.mjs'
 import timing from './astra-taskbar-lyrics/timing.cjs'
 import layout from "./astra-taskbar-lyrics/layout.cjs"
+import menu from './astra-taskbar-lyrics/menu.cjs'
 const defaults=Object.fromEntries(schema.map(s=>[s.key,s.defaultValue]))
 assert.equal(Object.keys(defaults).length,schema.length)
 for(const s of schema){
@@ -132,3 +133,48 @@ const after=history.length
 checkStartup();control('down')
 assert.equal(history.length,after)
 console.log('冷启动、播放和歌词延迟就绪、恢复与音量回执通过')
+
+// 菜单可能在下一轮操作以后才发出关闭通知。
+{
+  const screenA={topBar:false,rect:{height:48}},screenB={topBar:true,rect:{height:40}},popups=[],ops=[],warnings=[]
+  const win={isDestroyed:()=>false}
+  const Menu={
+    buildFromTemplate(items){
+      return {
+        items,
+        popup(options){this.options=options;popups.push(this)},
+        closePopup(owner){assert.equal(owner,win);this.closed=true}
+      }
+    }
+  }
+  const popup=menu.createMenu(Menu,op=>ops.push(op),msg=>warnings.push(msg))
+  const turn=()=>new Promise(resolve=>setImmediate(resolve))
+  const open=(row,accepts=()=>true,x=0)=>popup.open(row,win,accepts,x)
+  open(screenA);popup.close(screenA);await turn()
+  open(screenA,()=>false);await turn()
+  assert.equal(popups.length,0)
+  open(screenA);await turn()
+  const first=popups.at(-1)
+  assert.deepEqual([first.options.x,first.options.y],[0,0])
+  assert.deepEqual(first.items.map(x=>x.label),['打开 Folia','播放 / 暂停','上一首','下一首','临时隐藏歌词'])
+  open(screenB,()=>true,84);await turn()
+  const second=popups.at(-1)
+  assert.deepEqual([second.options.x,second.options.y],[84,40])
+  assert.ok(first.closed)
+  first.options.callback()
+  first.items[1].click()
+  popup.close(screenA)
+  assert.ok(!second.closed)
+  assert.deepEqual(ops,[])
+  popup.close()
+  assert.ok(second.closed)
+  for(let i=0;i<5;i++){
+    open(screenA);await turn()
+    const m=popups.at(-1)
+    m.items[i].click()
+    m.options.callback()
+  }
+  assert.deepEqual(ops,['show','toggle','previous','next','hide'])
+  assert.deepEqual(warnings,[])
+}
+console.log('右键菜单、延迟关闭、跨屏切换和五项操作通过')

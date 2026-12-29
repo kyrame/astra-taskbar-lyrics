@@ -57,7 +57,6 @@ function draw(transition=false){
   const text=line?.text||title
   const sub=!line?[artist,album].filter(Boolean).join(' · '):
     cfg.subtitle==='translation'?line.tr:cfg.subtitle==='romanization'?line.rom:''
-  body.title=[title,[artist,album].filter(Boolean).join(' · '),line?.text,sub&&line?sub:''].filter(Boolean).join('\n')
   body.style.fontFamily=JSON.stringify(String(cfg.font).slice(0,128))+', "Microsoft YaHei UI", sans-serif'
   const size=Math.min(innerHeight,clamp(cfg.size,18,44),innerWidth)
   variable('size',size+'px')

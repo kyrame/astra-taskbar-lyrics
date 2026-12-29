@@ -58,6 +58,7 @@ module.exports=function activate(api){
   const display=createDisplay(api,op=>{
     if(stopped)return
     if(op==='show')showPlayer()
+    else if(op==='hide'){hidden=true;render(true)}
     else if(['toggle','next','previous','up','down'].includes(op))api.rpc.send('action',op)
   })
   const send=display.send

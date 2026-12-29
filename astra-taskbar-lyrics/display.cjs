@@ -1,9 +1,11 @@
 'use strict'
 const path=require('node:path')
-const {app,screen,BrowserWindow,utilityProcess}=require('electron')
+const {app,screen,BrowserWindow,utilityProcess,Menu}=require('electron')
 const {select,place,estimate}=require('./layout.cjs')
+const {createMenu}=require('./menu.cjs')
 function createDisplay(api,action){
   const windows=new Map()
+  const menu=createMenu(Menu,action,message=>api.log.warn(message))
   let config,frame,art='',active=false,disposed=false,tick,idle,worker,scan
   let windowFailures=0,nextWindow=0
   let sent=0,refresh=0,retry=0,failures=0,compat=false,light=null,interval=500
@@ -68,11 +70,16 @@ function createDisplay(api,action){
       if(last)single(row,last)
       row.down={zone,until:at+interval,op:zone==='cover'?'toggle':config.click}
     }
-    // 正常按下优先。只有同一窗口紧接着收到抬起时，才使用 Windows 记录补齐缺失的按下。
     wc.on('before-mouse-event',(_,m)=>{
-      if(m.button!=='left'||(m.type!=='mouseDown'&&m.type!=='mouseUp')||!accepts())return
+      if((m.type!=='mouseDown'&&m.type!=='mouseUp')||!accepts())return
       const width=win===row.win?row.rect.width:Math.min(row.rect.width,Math.min(config.size,row.rect.height)+5)
       const inside=m.x>=0&&m.x<width&&m.y>=0&&m.y<row.rect.height
+      // 右键和左键共用命中范围，但不读写彼此的手势状态。
+      if(m.button!=='left'){
+        if(m.button==='right'&&m.type==='mouseUp'&&inside)menu.open(row,win,accepts,config.cover?0:m.x)
+        return
+      }
+      // 正常按下优先。只有同一窗口紧接着收到抬起时，才使用 Windows 记录补齐缺失的按下。
       const zone=win===row.album||(config.cover&&m.x<Math.min(row.rect.height,config.size)+5)?'cover':'text'
       const activation=row.activation
       row.activation=null
@@ -142,7 +149,7 @@ function createDisplay(api,action){
       row.albumRect=null
       bindInput(row,win)
       win.once('closed',()=>{
-        if(row.album===win){row.album=null;row.albumReady=false;cancel(row)}
+        if(row.album===win){menu.close(row);row.album=null;row.albumReady=false;cancel(row)}
       })
       const broken=()=>{if(row.album===win)row.broken()}
       win.webContents.on('render-process-gone',broken)
@@ -173,6 +180,7 @@ function createDisplay(api,action){
     win.setIgnoreMouseEvents(true)
     bindInput(row,win)
     win.on('closed',()=>{
+      menu.close(row)
       cancel(row)
       removeAlbum(row)
       if(windows.get(id)===row)windows.delete(id)
@@ -194,6 +202,7 @@ function createDisplay(api,action){
   function hide(row){
     if(row.visible){
       row.visible=false
+      menu.close(row)
       cancel(row)
       row.album?.hide()
       publish(row,{kind:'hide'})
@@ -221,6 +230,7 @@ function createDisplay(api,action){
       }
       row.barId=b.barId
       row.scale=s.scaleFactor
+      row.topBar=target.y<s.bounds.y+s.bounds.height/2
       if(!row.visible||JSON.stringify(rect)!==JSON.stringify(row.rect)){
         row.win.setBounds(rect,false)
         row.rect=row.win.getBounds()
@@ -292,6 +302,7 @@ function createDisplay(api,action){
     try{worker.postMessage({refresh:heavy,overlays})}catch{failed()}
   }
   function close(){
+    menu.close()
     clearInterval(tick);clearTimeout(idle)
     retire()
     for(const row of windows.values())row.win.destroy()
@@ -309,7 +320,10 @@ function createDisplay(api,action){
     if(p.kind==='config'){
       const reset=config?.mouse!==p.mouse||config?.cover!==p.cover
       config=p;p=info()
-      if(reset)for(const row of windows.values())cancel(row)
+      if(reset){
+        menu.close()
+        for(const row of windows.values())cancel(row)
+      }
       if(config.enabled)position()
     }
     if(p.kind==='art')art=p.png

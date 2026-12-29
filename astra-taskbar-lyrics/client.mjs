@@ -55,7 +55,7 @@ export default function activate(f) {
   const call=(op,data)=>f.rpc.call(op,data).catch(()=>{refresh=true})
   const panel=f.registries.settingsSections.register({
     id:'appearance',label:label('任务栏歌词'),settings:schema,
-    description:label('定位到托盘左侧。默认鼠标穿透，启用交互后可单击封面播放或暂停、双击唤起 Folia 主窗口、滚轮调节音量。')
+    description:label('默认鼠标穿透。启用交互后，单击封面播放或暂停，双击唤起 Folia，滚轮调音量，右键打开菜单。临时隐藏后可从命令面板恢复。')
   })
   const config=()=>call('config',panel.settings.get())
   panel.settings.onChange(config)
